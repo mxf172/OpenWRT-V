@@ -134,4 +134,4 @@ CONFIG_KERNEL_DYNAMIC_FTRACE=y
 # === honk 依赖包 ===
 CONFIG_PACKAGE_kmod-sched-core=y
 CONFIG_PACKAGE_kmod-sched-bpf=y
-CONFIG_PACKAGE_ucode-mod-math
+CONFIG_PACKAGE_ucode-mod-math=y
