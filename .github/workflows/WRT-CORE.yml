@@ -195,7 +195,14 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Settings.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
 
-          make defconfig -j$(nproc) && make clean -j$(nproc)
+          make defconfig -j$(nproc)
+
+          # IPQ60XX: avoid root.squashfs+pkg=<hash> prerequisite mismatch
+          if [[ "$WRT_CONFIG" == "IPQ60XX"* ]]; then
+            sed -i 's/^CONFIG_TARGET_PER_DEVICE_ROOTFS=y/# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set/' .config
+          fi
+
+          make clean -j$(nproc)
 
       - name: Prepare Rust Toolchain
         if: ${{ !inputs.WRT_TEST }}
@@ -217,8 +224,21 @@ jobs:
           cd ./wrt/
 
           mkdir -p $GITHUB_WORKSPACE/build-reports
-          make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
-            make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
+          # Force kernel/DTB image regeneration for IPQ60XX
+          if [[ "$WRT_CONFIG" == "IPQ60XX"* ]]; then
+            make -C target/linux clean || true
+          fi
+
+          set -o pipefail
+          make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv" 2>&1 |
+            tee "$GITHUB_WORKSPACE/compile.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "===== first build errors ====="
+            grep -n -m 20 -E 'Error [0-9]|error:|No such file or directory|Killed|Failed' \
+              "$GITHUB_WORKSPACE/compile.log" || true
+            exit "$status"
+          fi
 
       - name: Collect Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
