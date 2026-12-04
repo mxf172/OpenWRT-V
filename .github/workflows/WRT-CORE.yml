@@ -197,9 +197,21 @@ jobs:
 
           make defconfig -j$(nproc)
 
-          # IPQ60XX: avoid root.squashfs+pkg=<hash> prerequisite mismatch
+          # IPQ60XX fixes (applied after defconfig so they stick):
+          # 1) avoid root.squashfs+pkg=<hash> prerequisite mismatch
+          # 2) kernel partition is only 6MiB (KERNEL_SIZE := 6144k). DEBUG_INFO/BTF
+          #    from GENERAL.txt inflate the FIT image to ~7.7MiB, so check-size
+          #    deletes it and the build fails at the [ -f ...-uImage.itb ] check.
+          #    honk is tc-based eBPF QoS: it needs runtime BPF support (kept),
+          #    not kernel debug symbols/BTF.
           if [[ "$WRT_CONFIG" == "IPQ60XX"* ]]; then
             sed -i 's/^CONFIG_TARGET_PER_DEVICE_ROOTFS=y/# CONFIG_TARGET_PER_DEVICE_ROOTFS is not set/' .config
+            sed -i \
+              -e 's/^CONFIG_KERNEL_DEBUG_INFO=y/# CONFIG_KERNEL_DEBUG_INFO is not set/' \
+              -e 's/^CONFIG_KERNEL_DEBUG_INFO_BTF=y/# CONFIG_KERNEL_DEBUG_INFO_BTF is not set/' \
+              -e 's/^CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y/# CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES is not set/' \
+              -e 's/^CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y/# CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH is not set/' \
+              .config
           fi
 
           make clean -j$(nproc)
