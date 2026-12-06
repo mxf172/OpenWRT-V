@@ -56,6 +56,7 @@ UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 UPDATE_PACKAGE "uniwrt" "ox1d3x3/uniwrt-luci" "main"
+UPDATE_PACKAGE "luci-app-route-tool" "rothdren-lion/luci-app-route-too" "main"
 
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
