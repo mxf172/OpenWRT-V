@@ -132,3 +132,4 @@ CONFIG_PACKAGE_luci-theme-uniwrt=y
 CONFIG_PACKAGE_luci-i18n-uniwrt-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-fluent-zh-cn=y
 CONFIG_PACKAGE_luci-app-route-tool=y
+CONFIG_PACKAGE_luci-openclash=y
